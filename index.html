@@ -1,11 +1,23 @@
 <!DOCTYPE html>
+<!--
+  Visor cartográfico de FEDIVALCA
+  Estrategia de Desarrollo Local LEADER 2023-2027 del Grupo de Acción Local
+  FEDIVALCA (ADIVAL · Valdejalón y ADICCA · Campo de Cariñena).
+  LEADER: Plan Estratégico de la PAC 2023-2027, cofinanciado por el FEADER
+  y el Gobierno de Aragón.
+  Autor: Juan Felipe Olivar Londoño · Consultoría territorial
+  Estructura: estilos en assets/css, lógica en assets/js, datos en data/.
+-->
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Visor cartográfico del territorio del Grupo de Acción Local FEDIVALCA (Valdejalón y Campo de Cariñena) para la Estrategia de Desarrollo Local LEADER 2023-2027.">
+<meta name="author" content="Juan Felipe Olivar Londoño">
+<meta name="theme-color" content="#2c2c2c">
 <title>FEDIVALCA · Visor cartográfico</title>
-<meta name="claude:search" content="Visor cartográfico web del territorio FEDIVALCA con siete mapas temáticos: administrativo, usos del suelo, zonas de protección, empresas, turismo e índices demográficos y de población activa. Barra de menú gris oscura, leyenda blanca plegable con casillas para activar capas, esferas de población y ventanas emergentes con los datos de cada municipio. Incluye barra de escala, flecha de norte y buscador de municipios.">
 <link rel="icon" href="assets/img/logo-fdv.png">
+<!-- Tipografía, Leaflet 1.9.4 y Leaflet.markercluster 1.5.3 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
@@ -13,6 +25,7 @@
 </head>
 <body>
 
+<!-- Barra de menú: logotipo, memoria y carrusel de secciones (lo rellena visor.js) -->
 <nav>
   <a class="brand" href="#administrativo"><img src="assets/img/logo-fdv.png" alt="Logotipo FDV"><span>FEDIVALCA</span></a>
   <button class="memo-btn" id="memoBtn" aria-expanded="false" aria-controls="memo" title="Memoria metodológica"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg><span>Memoria</span></button>
@@ -22,21 +35,26 @@
     <button class="arrow" id="next" aria-label="Sección siguiente" title="Sección siguiente">&#8250;</button>
   </div>
 </nav>
-<div id="map"></div>
+
+<div id="map" role="region" aria-label="Mapa del territorio FEDIVALCA"></div>
+
+<!-- Memoria metodológica: fichas generadas desde data/memoria.json -->
 <aside class="memo" id="memo" aria-label="Memoria metodológica" aria-hidden="true">
   <header><div><b>Memoria metodológica</b><span id="memoPos"></span></div><button id="memoClose" aria-label="Cerrar memoria" title="Cerrar">×</button></header>
   <div class="memo-scroll" id="memoScroll">
-    <p class="memo-intro">Cada capa del visor en una sola idea: qué mide, cómo se calcula y qué dice del territorio. Baja despacio: el mapa cambia contigo.</p>
+    <p class="memo-intro">Qué mide cada capa, cómo se calcula y qué muestra del territorio. Al desplazarse por las fichas, el mapa presenta la capa correspondiente.</p>
     <div id="memoCards"></div>
     <section class="memo-method">
       <h3>Método de trabajo</h3>
-      <p><b>Datos y cartografía.</b> Capas municipales, comarcales y temáticas del proyecto FEDIVALCA, preparadas y simbolizadas en QGIS. Los límites de Aragón y sus provincias son un conjunto público simplificado (click_that_hood) y solo sirven de referencia.</p>
+      <p><b>Datos y cartografía.</b> Capas municipales, comarcales y temáticas elaboradas para la Estrategia de Desarrollo Local LEADER 2023-2027 del GAL FEDIVALCA, preparadas y simbolizadas en QGIS. Los límites de Aragón y sus provincias son un conjunto público simplificado (click_that_hood) y solo sirven de referencia.</p>
       <p><b>Clasificación.</b> Cada índice se representa por intervalos fijos, los del proyecto QGIS original, para que una clase signifique lo mismo en todos los municipios.</p>
-      <p><b>Publicación web.</b> Exportación con qgis2web y visor en Leaflet. Geometrías simplificadas con una tolerancia de unos 9 m y superficies de usos del suelo recalculadas desde la geometría: de unos 50 MB a 3,3 MB.</p>
+      <p><b>Publicación web.</b> Primera versión exportada con qgis2web; el visor actual está desarrollado a medida con Leaflet. Geometrías simplificadas con una tolerancia de unos 9 m y superficies de usos del suelo recalculadas desde la geometría: de unos 50 MB a 3,3 MB.</p>
       <p class="sig">Autor: Juan Felipe Olivar Londoño</p>
     </section>
   </div>
 </aside>
+
+<!-- Degradados de las esferas (los define visor.js) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="grads"></defs></svg>
 
 <div class="loading" id="loading" hidden><b id="loadTxt">Cargando…</b><div><i id="loadBar"></i></div></div>
